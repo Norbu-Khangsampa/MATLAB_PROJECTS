@@ -2,7 +2,7 @@
 % Simulates a PID speed controller for a DC motor and compares an initial
 % and a tuned set of gains, to show how PID gains affect rise time,
 % overshoot, settling time and steady-state error in a feedback system.
-%
+
 % Requires: MATLAB with the Control System Toolbox.
 
 clc;
@@ -10,11 +10,11 @@ clear;
 close all;
 
 %% DC motor parameters (assumed values)
-R = 2;        % Armature resistance (Ohm)
-L = 0.5;      % Armature inductance (H)
-K = 0.05;     % Motor constant (V*s/rad = N*m/A)
-J = 0.02;     % Rotor inertia (kg*m^2)
-b = 0.001;    % Viscous friction coefficient (N*m*s/rad)
+R = 2;  % Armature resistance (Ohm)
+L = 0.5;  % Armature inductance (H)
+K = 0.05;  % Motor constant (V*s/rad = N*m/A)
+J = 0.02;  % Rotor inertia (kg*m^2)
+b = 0.001; % Viscous friction coefficient (N*m*s/rad)
 
 %% DC motor transfer function
 % Angular speed / armature voltage:
@@ -49,8 +49,8 @@ sys_tuned = feedback(pid_tuned * motor, 1);
 t = 0:0.01:5;
 motor_normalized = motor / dcgain(motor);
 
-[y_ol, t_ol]       = step(motor_normalized, t);
-[y_init, t_init]   = step(sys_initial, t);
+[y_ol, t_ol] = step(motor_normalized, t);
+[y_init, t_init]  = step(sys_initial, t);
 [y_tuned, t_tuned] = step(sys_tuned, t);
 
 figure;
@@ -73,7 +73,7 @@ ss_error_init  = abs(1 - y_init(end));
 ss_error_tuned = abs(1 - y_tuned(end));
 
 fprintf('\n%-22s %12s %12s\n', 'Metric', 'Initial PID', 'Tuned PID');
-fprintf('%-22s %12.3f %12.3f\n', 'Rise Time (s)',      info_init.RiseTime,     info_tuned.RiseTime);
-fprintf('%-22s %12.3f %12.3f\n', 'Settling Time (s)',  info_init.SettlingTime, info_tuned.SettlingTime);
-fprintf('%-22s %12.2f %12.2f\n', 'Overshoot (%)',      info_init.Overshoot,    info_tuned.Overshoot);
-fprintf('%-22s %12.4f %12.4f\n', 'Steady-State Error', ss_error_init,          ss_error_tuned);
+fprintf('%-22s %12.3f %12.3f\n', 'Rise Time (s)', info_init.RiseTime, info_tuned.RiseTime);
+fprintf('%-22s %12.3f %12.3f\n', 'Settling Time (s)', info_init.SettlingTime, info_tuned.SettlingTime);
+fprintf('%-22s %12.2f %12.2f\n', 'Overshoot (%)', info_init.Overshoot, info_tuned.Overshoot);
+fprintf('%-22s %12.4f %12.4f\n', 'Steady-State Error', ss_error_init, ss_error_tuned);
