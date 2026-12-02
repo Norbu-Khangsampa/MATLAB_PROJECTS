@@ -3,7 +3,6 @@
 % to show how PID gains affect rise time, overshoot, settling time and steady-state error in a feedback system.
 
 % Requires: MATLAB with the Control System Toolbox.
-
 clc;
 clear;
 close all;
@@ -21,7 +20,6 @@ b = 0.001; % Viscous friction coefficient (N*m*s/rad)
 num = K;
 den = [L*J, (L*b + R*J), (R*b + K^2)];
 motor = tf(num, den);
-
 disp('DC Motor Transfer Function:');
 motor
 
@@ -46,7 +44,6 @@ sys_tuned = feedback(pid_tuned * motor, 1);
 % so it is scaled to unit DC gain. All three curves then share the same 1 rad/s target and can be compared on one plot.
 t = 0:0.01:5;
 motor_normalized = motor / dcgain(motor);
-
 [y_ol, t_ol] = step(motor_normalized, t);
 [y_init, t_init]  = step(sys_initial, t);
 [y_tuned, t_tuned] = step(sys_tuned, t);
