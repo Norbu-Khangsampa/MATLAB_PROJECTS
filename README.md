@@ -11,6 +11,8 @@ only, and the motor values are assumed, not measured from a real motor.
 
 ![Step response of the open-loop motor, the initial PID and the tuned PID](docs/step_response.png)
 
+*Fig. 1: Step response of the open-loop motor, the initial PID and the tuned PID.*
+
 ### Model
 
 Speed over voltage for a DC motor:
