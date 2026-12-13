@@ -1,6 +1,7 @@
 %% DC Motor Speed Control using PID
-% Simulates a PID speed controller for a DC motor and compares an initial and a tuned set of gains, 
-% to show how PID gains affect rise time, overshoot, settling time and steady-state error in a feedback system.
+% Simulates a PID speed controller for a DC motor and compares an initial
+% and a tuned set of gains, to show how the gains affect rise time,
+% overshoot, settling time and steady-state error.
 
 % Requires: MATLAB with the Control System Toolbox.
 clc;
@@ -41,7 +42,8 @@ sys_tuned = feedback(pid_tuned * motor, 1);
 
 %% Step response comparison
 % The open-loop motor settles at dcgain(motor) rad/s per volt (about 11),
-% so it is scaled to unit DC gain. All three curves then share the same 1 rad/s target and can be compared on one plot.
+% so it is scaled to unit DC gain. All three curves then share the same
+% 1 rad/s target and can be compared on one plot.
 t = 0:0.01:5;
 motor_normalized = motor / dcgain(motor);
 [y_ol, t_ol] = step(motor_normalized, t);
