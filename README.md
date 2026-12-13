@@ -1,46 +1,21 @@
-# MATLAB Projects
+# MATLAB projects
 
-## PID Control of DC Motor Speed
+Control and simulation work I do in MATLAB. So far there is one project.
 
-**A DC motor modelled as a transfer function from armature voltage to speed,
-with a PID speed loop closed around it in MATLAB, comparing an initial and a
-tuned set of gains on a 1 rad/s step.** Simulation only, with assumed motor
-parameters.
+## PID control of DC motor speed
 
-| | |
-|---|---|
-| **Measured result (simulation)** | Tuning cut the 2% settling time from ~1.7 s to ~0.9 s, overshoot went from ~44 % to ~38 %, and steady-state error is ≈ 0 in both cases (see [Results](#results)) |
-| **Demo** | None. Run the script to reproduce the step-response plot (see [Running](#running)) |
+I modelled a DC motor as a transfer function from armature voltage to speed
+and closed a PID loop around it. The script compares an initial set of gains
+with a tuned set on a 1 rad/s step and prints the results. It's a simulation
+only, and the motor values are assumed, not measured from a real motor.
 
-### System diagram
-
-```
-            e(t)   ┌───────────────────┐  V(t)  ┌──────────────────────────────┐   ω(t)
- r = 1 ──►(+)─────►│ PID               │───────►│ DC motor                     │────┬──► speed
- rad/s     ▲ −     │ Kp + Ki/s + Kd·s  │        │ K / ((Js + b)(Ls + R) + K²)  │    │
-           │       └───────────────────┘        └──────────────────────────────┘    │
-           └──────────────────────────────── unity feedback ◄───────────────────────┘
-```
-
-### Status / Planned
-
-**Built**
-- Motor model, initial versus tuned PID gains, and a step-response comparison with a metrics table (`PID_Control_of_DC_Motor_Speed.m`)
-
-**Planned (not built)**
-- Tune for lower overshoot (e.g. with `pidtune` or by reducing Ki)
-- Add a load-torque disturbance and compare disturbance rejection
-- Model actuator voltage saturation and add anti-windup
+![Step response of the open-loop motor, the initial PID and the tuned PID](docs/step_response.png)
 
 ### Model
 
-The motor's angular speed ω in response to armature voltage V is
+Speed over voltage for a DC motor:
 
-```
-ω(s)        K
-──── = ─────────────────────
-V(s)   (Js + b)(Ls + R) + K²
-```
+`w(s)/V(s) = K / ((J*s + b)(L*s + R) + K^2)`
 
 | Parameter | Symbol | Value |
 |-----------|--------|-------|
@@ -50,40 +25,50 @@ V(s)   (Js + b)(Ls + R) + K²
 | Rotor inertia | J | 0.02 kg·m² |
 | Viscous friction | b | 0.001 N·m·s/rad |
 
-### Controllers
+The controller is a PID (`Kp + Ki/s + Kd*s`) with unity feedback.
 
-| | Kp | Ki | Kd |
+| Gains | Kp | Ki | Kd |
 |---|---|---|---|
 | Initial | 10 | 20 | 0.5 |
 | Tuned | 30 | 50 | 1.2 |
 
 ### Results
 
-Approximate results for a 1 rad/s step:
+From the script's output, for a 1 rad/s step:
 
 | Metric | Initial PID | Tuned PID |
 |--------|-------------|-----------|
-| Settling time (2%) | ~1.7 s | ~0.9 s |
-| Overshoot | ~44 % | ~38 % |
-| Steady-state error | ≈ 0 | ≈ 0 |
+| Rise time | 0.179 s | 0.097 s |
+| Settling time (2%) | 1.716 s | 0.931 s |
+| Overshoot | 44.25 % | 38.22 % |
+| Steady-state error | 0.0000 | 0.0000 |
 
-The tuned gains settle almost twice as fast with slightly less overshoot. The
-integral term removes steady-state error in both cases. The open-loop motor,
-by comparison, has a slow pole near s = −0.11 and takes tens of seconds to
-settle.
+The tuned gains settle almost twice as fast with a bit less overshoot. The
+integral term removes the steady-state error in both cases. 38 % overshoot is
+still a lot, so that's the next thing to work on.
 
-The open-loop curve is scaled to unit DC gain so all responses share the same
-1 rad/s target on one plot. Unscaled, the motor would settle at about
-11 rad/s per volt.
+The open-loop motor has a slow pole at s = -0.114 and takes about 34 s to
+settle. On the plot it's scaled to a DC gain of 1 so all the curves share the
+same 1 rad/s target. Unscaled, it settles at about 11 rad/s per volt.
 
-### Running
+### Running it
 
-Requires MATLAB with the **Control System Toolbox** (`tf`, `pid`,
-`feedback`, `step`, `stepinfo`).
+Needs MATLAB with the Control System Toolbox (`tf`, `pid`, `feedback`,
+`step`, `stepinfo`).
 
 ```matlab
 run('PID_Control_of_DC_Motor_Speed.m')
 ```
 
-The script prints the transfer function and a metrics table, and opens a
-figure comparing the step responses.
+It prints the transfer function and the metrics table, and opens the plot
+above.
+
+### Next steps (not built yet)
+
+- Lower the overshoot, with `pidtune` or a smaller Ki
+- Add a load torque disturbance and compare how each set of gains rejects it
+- Limit the voltage like a real driver would and add anti-windup
+
+## License
+
+MIT, see [LICENSE](LICENSE).
